@@ -48,3 +48,19 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
+cc_test(
+    name = "gpio_test",
+    srcs = ["test/gpio_test.cpp"],
+    linkopts = ["-Wl,--wrap=pinMode"],
+    linkstatic = 1,
+    target_compatible_with = [
+        "@roo_testing//roo_testing/platforms:arduino",
+        "@roo_testing//roo_testing/platforms:esp_idf",
+    ],
+    deps = [
+        ":roo_control",
+        "@googletest//:gtest",
+        "@roo_testing//:arduino_gtest_main",
+    ],
+)

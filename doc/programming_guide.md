@@ -66,9 +66,11 @@ using namespace roo_control;
 
 static constexpr uint8_t kRelayPin = 5;
 
-GpioRelay relay(kRelayPin, BINARY_STATE_LOW);
+GpioRelay relay(kRelayPin);
 
-void setup() {}
+void setup() {
+  relay.begin(BINARY_STATE_LOW);
+}
 
 void loop() {
   relay.setState(BINARY_STATE_HIGH);
@@ -81,7 +83,8 @@ void loop() {
 
 This does three things for you:
 
-* it configures the pin as output in the constructor,
+* it configures the pin as an output and applies the initial state when you
+  call `begin()` in `setup()`,
 * it gives the pin a meaningful interface,
 * it makes later refactoring easier because the rest of the code can depend on
   `BinarySwitch` instead of direct `digitalWrite()` calls.
@@ -107,9 +110,10 @@ using namespace roo_control;
 
 static constexpr uint8_t kButtonPin = 4;
 
-GpioConnector button(kButtonPin, INPUT_PULLUP);
+GpioConnector button(kButtonPin);
 
 void setup() {
+  button.begin(INPUT_PULLUP);
   Serial.begin(115200);
 }
 
@@ -122,7 +126,8 @@ void loop() {
 }
 ```
 
-This example uses `INPUT_PULLUP`, which is a common way to wire a button:
+`button.begin()` configures the input with `INPUT_PULLUP`, a common choice
+for a button wired to ground:
 
 * unpressed button => pin reads `HIGH`,
 * pressed button => pin reads `LOW`.
@@ -174,6 +179,7 @@ class LoggingButton : public PushButton {
 LoggingButton button(raw_button);
 
 void setup() {
+  raw_button.begin();
   Serial.begin(115200);
 }
 
@@ -231,7 +237,10 @@ class ToggleButton : public PushButton {
 
 ToggleButton button(raw_button, relay);
 
-void setup() {}
+void setup() {
+  raw_button.begin();
+  relay.begin();
+}
 
 void loop() {
   button.tick();
@@ -299,7 +308,10 @@ class ToggleButton : public PushButton {
 
 ToggleButton button(raw_button, relay);
 
-void setup() {}
+void setup() {
+  raw_button.begin();
+  raw_relay.begin();
+}
 
 void loop() {
   button.tick();
