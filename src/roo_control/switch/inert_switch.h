@@ -11,7 +11,11 @@ roo_time::Duration DefaultBackoff(int retry_count);
 
 /// Switch that adds inertia between state changes on top of a raw actuator.
 ///
-/// Useful to counter-act bouncing that could damage physical relays.
+/// The first inertia interval starts at construction. If setState() is
+/// called during that interval, the scheduler applies the latest requested
+/// state once the interval expires. This limits relay wear from rapid
+/// switching and can keep an initially off relay from cycling when brief
+/// power interruptions repeatedly reset the controller.
 ///
 /// This switch provides some degree of fault tolerance: as long as the actuator
 /// reports false from setState(), the inert switch will keep retrying calling

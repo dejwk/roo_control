@@ -6,10 +6,16 @@
 
 namespace roo_control {
 
-/// Simple, raw, Arduino GPIO-pin-controlled relay switch.
+/// Drives a relay directly through an Arduino GPIO pin.
+///
+/// begin() and setState() drive the pin immediately. To reduce relay wear
+/// when power interruptions reset the controller, set the off level with
+/// begin() and restore its saved state through an InertBinarySwitch. The
+/// wrapper waits one inertia interval from construction before it can
+/// first drive the relay.
 class GpioRelay : public BinarySwitch {
  public:
-  /// Creates a relay for @p pin with the startup level @p initial_state.
+  /// Creates a relay for @p pin. Call begin() to set the startup level.
   GpioRelay(uint8_t pin) : pin_(pin) {}
 
   /// Configures the pin as an output and applies the initial state.
